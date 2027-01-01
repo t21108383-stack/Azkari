@@ -48,6 +48,7 @@ jobs:
               }
           }
           EOF
+          sed -i "s/versionCode [0-9]\+/versionCode ${{ github.run_number }}/g" app/build.gradle
           find app/src/main/java -name "*.java" -exec sed -i 's/R\.drawable\.ic_launcher/R.mipmap.ic_launcher/g' {} +
           gradle assembleRelease
           cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/Adhkari-v3.0.apk"
