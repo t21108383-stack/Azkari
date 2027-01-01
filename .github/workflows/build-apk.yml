@@ -48,6 +48,7 @@ jobs:
               }
           }
           EOF
+          find app/src/main/java -name "*.java" -exec sed -i 's/R\.drawable\.ic_launcher/R.mipmap.ic_launcher/g' {} +
           gradle assembleRelease
           cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/Adhkari-v3.0.apk"
 
@@ -64,8 +65,3 @@ jobs:
           name: "Adhkari v3.0"
           body: "نسخة أندرويد رسمية من تطبيق أذكاري v3.0"
           files: Adhkari-v3.0.apk
-
-
-
-
-
