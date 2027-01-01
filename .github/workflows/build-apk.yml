@@ -1,9 +1,9 @@
-name: Build & Publish Adhkari Release APK
+name: Build and Publish Adhkari Release APK
 
 on:
-  workflow_dispatch:
   push:
-    branches: [ main, master ]
+    branches:
+      - main
 
 permissions:
   contents: write
@@ -11,6 +11,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -30,11 +31,23 @@ jobs:
         run: |
           ls -la
           ZIP=$(ls *3.0*.zip 2>/dev/null | head -n 1)
-          if [ -z "$ZIP" ]; then ZIP=$(find . -maxdepth 2 -name "*.zip" | sort | tail -n 1); fi
+          if [ -z "$ZIP" ]; then
+            ZIP=$(find . -maxdepth 2 -name "*.zip" | sort | tail -n 1)
+          fi
           echo "Using ZIP: $ZIP"
-          unzip -o "$ZIP" -d _proj
-          PROJ_DIR=$(find _proj -name "settings.gradle*" -exec dirname {} \; | head -n 1)
+          mkdir -p proj
+          unzip -q -o "$ZIP" -d proj
+          PROJ_DIR=$(find proj -name "settings.gradle*" -exec dirname {} \; | head -n 1)
           cd "$PROJ_DIR"
+          cat << 'EOF' >> app/build.gradle
+          configurations.all {
+              resolutionStrategy {
+                  force 'org.jetbrains.kotlin:kotlin-stdlib:1.8.22'
+                  force 'org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.22'
+                  force 'org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.8.22'
+              }
+          }
+          EOF
           gradle assembleRelease
           cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/Adhkari-v3.0.apk"
 
@@ -48,11 +61,10 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v3.0
-          name: "تطبيق أذكاري — الإصدار 3.0"
-          body: |
-            نسخة أندرويد الرسمية من تطبيق **أذكاري v3.0**.
-            اضغط على ملف **Adhkari-v3.0.apk** بالأسفل للتحميل المباشر والتثبيت.
+          name: "Adhkari v3.0"
+          body: "نسخة أندرويد رسمية من تطبيق أذكاري v3.0"
           files: Adhkari-v3.0.apk
+
 
 
 
